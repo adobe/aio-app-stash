@@ -5,7 +5,7 @@ packages:
       file-list:
         function: actions/file-list/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -14,7 +14,7 @@ packages:
       file-get:
         function: actions/file-get/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -23,7 +23,7 @@ packages:
       file-gen-url:
         function: actions/file-gen-url/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
           expiryInSeconds: 120
@@ -34,7 +34,7 @@ packages:
       file-post:
         function: actions/file-post/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -43,7 +43,7 @@ packages:
       file-delete:
         function: actions/file-delete/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -52,7 +52,7 @@ packages:
       state-get:
         function: actions/state-get/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -61,7 +61,7 @@ packages:
       state-delete:
         function: actions/state-delete/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -70,7 +70,7 @@ packages:
       state-list:
         function: actions/state-list/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
@@ -79,7 +79,7 @@ packages:
       state-put:
         function: actions/state-put/index.js
         web: 'yes'
-        runtime: 'nodejs:12'
+        runtime: 'nodejs:18'
         inputs:
           LOG_LEVEL: debug
         annotations:
