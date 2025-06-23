@@ -8,18 +8,18 @@ function SideBar () {
     <View>
     <Heading>Storage Explorer</Heading>
     <ul className="SideNav">
-      <li className="SideNav-item">
+      {/* <li className="SideNav-item">
         <NavLink className="SideNav-itemLink" activeClassName="is-selected" 
           aria-current="page" to="/">Your App Actions</NavLink>
-      </li>
+      </li> */}
       <li className="SideNav-item">
         <NavLink className="SideNav-itemLink" activeClassName="is-selected" 
           aria-current="page" to="/files">Files</NavLink>
       </li>
-      <li className="SideNav-item">
+      {/* <li className="SideNav-item">
         <NavLink className="SideNav-itemLink" activeClassName="is-selected" 
           aria-current="page" to="/cloud-state">Cloud State</NavLink>
-      </li>
+      </li> */}
     </ul>
     </View>
   )

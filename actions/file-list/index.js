@@ -1,8 +1,5 @@
-
-
 const fetch = require('node-fetch')
-const { Core } = require('@adobe/aio-sdk')
-const filesLib = require('@adobe/aio-lib-files')
+const { Core, Files } = require('@adobe/aio-sdk')
 
 const { errorResponse, getBearerToken, stringParameters, checkMissingRequestInputs } = require('../utils')
 
@@ -15,7 +12,7 @@ async function main (params) {
 
     // check for missing request input parameters and headers
     const requiredParams = ['owNamespace', 'owAuth']
-    const requiredHeaders = ['Authorization']
+    const requiredHeaders = []
     const errorMessage = checkMissingRequestInputs(params, requiredParams, requiredHeaders)
     if (errorMessage) {
       // return and log client errors
@@ -23,20 +20,32 @@ async function main (params) {
     }
 
     const filePath = params.path || '/'
+    const page = parseInt(params.page) || 0
+    const pageSize = parseInt(params.pageSize) || 20
 
     // extract the user Bearer token from the Authorization header
-    const token = getBearerToken(params)
+    // const token = getBearerToken(params)
     const auth = params.owAuth
     const namespace = params.owNamespace
 
-    const files = await filesLib.init({ ow: { namespace, auth } })  
+    logger.debug('namespace: ', namespace)
+    logger.debug('auth: ', auth)
+
+    const files = await Files.init({ ow: { namespace, auth } })  
   
     const pathList = await files.list(filePath)
 
+    // Sort files by name
+    const sortedFiles = pathList.sort((a, b) => new Date(b.lastModified) - new Date(a.lastModified))
+    
+    // Calculate pagination
+    const startIndex = page * pageSize
+    const endIndex = startIndex + pageSize
+    const paginatedFiles = sortedFiles.slice(startIndex, endIndex)
+
     let fileTree = [];
     let level = {fileTree};
-    pathList.forEach(fileInfo => {
-      console.log('fileInfo: ', fileInfo)
+    paginatedFiles.forEach(fileInfo => {
       const pathParts = fileInfo.name.split('/')
       const fileName = pathParts.slice().pop()
       pathParts.reduce((r, name, i, a) => {
@@ -55,7 +64,7 @@ async function main (params) {
     })
 
     // keyed-tree component expects certain values ( key, modified, size)
-    const fileList = pathList.map(fileInfo => {
+    const fileList = paginatedFiles.map(fileInfo => {
       const item = { 
         key: fileInfo.name,
         modified: new Date(fileInfo.lastModified).getTime(),
@@ -66,7 +75,14 @@ async function main (params) {
 
     const response = {
       statusCode: 200,
-      body: { message: 'success', fileList, fileTree }
+      body: { 
+        message: 'success', 
+        fileList, 
+        fileTree,
+        total: sortedFiles.length,
+        page,
+        pageSize
+      }
     }
 
     return response

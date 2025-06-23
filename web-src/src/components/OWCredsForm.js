@@ -31,7 +31,7 @@ const OWCredsForm = (props) => {
 
   return (
     <View>
-      <Heading level={3}>Credentials</Heading>
+      <Heading level={3}>Files Explorer</Heading>
       <Form necessityIndicator='label'>
         <TextField
           maxWidth='size-2400'
