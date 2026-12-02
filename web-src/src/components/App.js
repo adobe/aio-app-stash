@@ -14,10 +14,11 @@ import useLocalstorage from "@rooks/use-localstorage"
 
 function App (props) {
 
-  const [owCreds, setOwCreds, removeOwCreds] = useLocalstorage("owCreds", {
+  const [storedOwCreds, setOwCreds, removeOwCreds] = useLocalstorage("owCreds", {
     namespace:'',
     auth:''
   })
+  const owCreds = storedOwCreds || { namespace: '', auth: '' }
 
   // use exc runtime event handlers
   // respond to configuration change events (e.g. user switches org)
@@ -31,7 +32,6 @@ function App (props) {
 
   const onCredsChange = (creds) => {
     setOwCreds({namespace:creds.namespace, auth: creds.auth})
-    console.log('credentials changed ', creds)
   }
 
   return (

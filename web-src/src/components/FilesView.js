@@ -58,6 +58,18 @@ function FilesView(props) {
   })
 
   const fetchFiles = async () => {
+    if (!props.owCreds.namespace || !props.owCreds.auth) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: 'Enter your namespace and auth, then click Connect.',
+        fileList: [],
+        total: 0,
+        selectedFile: null
+      }))
+      return
+    }
+
     setState(prev => ({...prev, isLoading: true, error: null}))
     
     const headers = {}
@@ -97,7 +109,7 @@ function FilesView(props) {
 
   useEffect(() => {
     fetchFiles()
-  }, [state.currentPath, state.page])
+  }, [state.currentPath, state.page, props.owCreds.namespace, props.owCreds.auth])
 
   const handlePathSubmit = () => {
     const path = state.pathInput
