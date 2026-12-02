@@ -160,6 +160,8 @@ const ActionsForm = (props) => {
     }
     let formattedResult = ""
     try {
+      params.owNamespace = props.owCreds.namespace
+      params.owAuth = props.owCreds.auth
       // invoke backend action
       const actionResponse = await actionWebInvoke(actions[actionName], headers, params)
       formattedResult = `time: ${Date.now() - startTime} ms\n` + JSON.stringify(actionResponse,0,2)

@@ -1,8 +1,7 @@
 
 
 const fetch = require('node-fetch')
-const filesLib = require('@adobe/aio-lib-files')
-const { Core } = require('@adobe/aio-sdk')
+const { Core, Files } = require('@adobe/aio-sdk')
 
 const { errorResponse, getBearerToken, stringParameters, checkMissingRequestInputs } = require('../utils')
 
@@ -15,7 +14,7 @@ async function main (params) {
 
     // check for missing request input parameters and headers
     const requiredParams = ['owNamespace', 'owAuth']
-    const requiredHeaders = ['Authorization']
+    const requiredHeaders = []
     const errorMessage = checkMissingRequestInputs(params, requiredParams, requiredHeaders)
     if (errorMessage) {
       // return and log client errors
@@ -26,11 +25,11 @@ async function main (params) {
     console.log('filePath = ', params.path)
 
     // extract the user Bearer token from the Authorization header
-    const token = getBearerToken(params)
+    // const token = getBearerToken(params)
     const auth = params.owAuth
     const namespace = params.owNamespace
 
-    const files = await filesLib.init({ ow: { namespace, auth } })  
+    const files = await Files.init({ ow: { namespace, auth } })  
     const fileProps = await files.getProperties(filePath)
 
     const response = {

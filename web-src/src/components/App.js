@@ -14,10 +14,11 @@ import useLocalstorage from "@rooks/use-localstorage"
 
 function App (props) {
 
-  const [owCreds, setOwCreds, removeOwCreds] = useLocalstorage("owCreds", {
+  const [storedOwCreds, setOwCreds, removeOwCreds] = useLocalstorage("owCreds", {
     namespace:'',
     auth:''
   })
+  const owCreds = storedOwCreds || { namespace: '', auth: '' }
 
   // use exc runtime event handlers
   // respond to configuration change events (e.g. user switches org)
@@ -31,7 +32,6 @@ function App (props) {
 
   const onCredsChange = (creds) => {
     setOwCreds({namespace:creds.namespace, auth: creds.auth})
-    console.log('credentials changed ', creds)
   }
 
   return (
@@ -48,7 +48,7 @@ function App (props) {
               <Flex direction="column"
                 alignItems="start"
                 columnGap="size-100">
-                <SideBar></SideBar>
+                {/* <SideBar></SideBar> */}
                 <Divider size="M" />
                 <OWCredsForm owCreds={owCreds} onCredentialsChange={onCredsChange} />
                 <Divider size="M" />
@@ -57,16 +57,10 @@ function App (props) {
             <View gridArea='content' padding='size-200'>
               <Switch>
                 <Route exact path='/'>
-                  <ActionsForm runtime={props.runtime} ims={props.ims} />
-                </Route>
-                <Route path='/files'>
                   <FilesView owCreds={owCreds} runtime={props.runtime} ims={props.ims}></FilesView>
                 </Route>
-                <Route path='/cloud-state'>
-                  <StatesView owCreds={owCreds} runtime={props.runtime} ims={props.ims} />
-                </Route>
-                <Route path='/about'>
-                  <About></About>
+                <Route path='/actions'>
+                  <ActionsForm owCreds={owCreds} runtime={props.runtime} ims={props.ims}></ActionsForm>
                 </Route>
               </Switch>
             </View>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import ErrorBoundary from 'react-error-boundary'
@@ -11,129 +10,265 @@ import {
   ProgressCircle,
   IllustratedMessage,
   Text,
-  View
+  View,
+  ButtonGroup,
+  TableView,
+  TableHeader,
+  TableBody,
+  Column,
+  Row,
+  Cell,
+  Link,
+  TextField,
+  Button
 } from '@adobe/react-spectrum'
-import TreeNode from './TreeNode'
+// import TreeNode from './TreeNode'
 import actions from '../config.json'
-import actionWebInvoke from '../utils'
+import actionWebInvoke, { formatBytes } from '../utils'
 import FileDetailsView from './FileDetailsView'
 // import FileTree from './FileTree'
+import FileUpload from './FileUpload'
+
+function timeSince(_date) {
+  let date = new Date(_date).getTime()
+  let seconds = Math.floor((new Date() - date) / 1000)
+  switch (true) {
+    case seconds < 60:
+      return seconds + ' seconds ago'
+    case seconds < (60 * 60):
+      return Math.floor(seconds / 60) + ' minutes ago'
+    case seconds < (60 * 60 * 24):
+      return Math.floor(seconds / 60 / 60) + ' hours ago'
+    default:
+      return Math.floor(seconds / 60 / 60 / 24) + ' days ago'
+  }
+}
 
 function FilesView(props) {
-
   const [state, setState] = useState({
-    actionResponse: null,
-    actionResponseError: null,
-    actionInvokeInProgress: true,
-    selectedFile: null
+    currentPath: '/',
+    pathInput: '/',
+    selectedFile: null,
+    page: 1,
+    pageSize: 20,
+    total: 0,
+    fileList: [],
+    isLoading: false,
+    error: null
   })
-  
-  useEffect(() => {
+
+  const fetchFiles = async () => {
+    if (!props.owCreds.namespace || !props.owCreds.auth) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: 'Enter your namespace and auth, then click Connect.',
+        fileList: [],
+        total: 0,
+        selectedFile: null
+      }))
+      return
+    }
+
+    setState(prev => ({...prev, isLoading: true, error: null}))
+    
     const headers = {}
     const params = {
       owNamespace: props.owCreds.namespace,
-      owAuth: props.owCreds.auth
+      owAuth: props.owCreds.auth,
+      path: state.currentPath,
+      page: state.page - 1,
+      pageSize: state.pageSize
     }
     
     if (props.ims) {
-      // set the authorization header and org from the ims props object
       if (props.ims.token && !headers.authorization) {
         headers.authorization = `Bearer ${props.ims.token}`
       }
       if (props.ims.org && !headers['x-gw-ims-org-id']) {
         headers['x-gw-ims-org-id'] = props.ims.org
       }
-      // // invoke backend action
-      actionWebInvoke(actions['file-list'], headers, params)
-        .then((actionResponse) => {
-          console.log('actionResponse: ', actionResponse)
-          setState({
-            actionResponse,
-            actionResponseError: null,
-            actionInvokeInProgress: false
-          })
-        })
-        .catch((err) => {
-          console.log('err: ', err)
-          setState({
-            actionResponse: null,
-            actionResponseError: err.message,
-            actionInvokeInProgress: false
-          })
-        })
     }
-  }, [props])
 
-    const onFileSelected = (file) => {
-      console.log('onFileSelected ', file)
-      setState({...state, selectedFile:file})
+    try {
+      const response = await actionWebInvoke(actions['files-explorer/file-list'], headers, params)
+      setState(prev => ({
+        ...prev,
+        fileList: response.fileList,
+        total: response.total,
+        isLoading: false
+      }))
+    } catch (err) {
+      setState(prev => ({
+        ...prev,
+        error: err.message,
+        isLoading: false
+      }))
     }
+  }
+
+  useEffect(() => {
+    fetchFiles()
+  }, [state.currentPath, state.page, props.owCreds.namespace, props.owCreds.auth])
+
+  const handlePathSubmit = () => {
+    const path = state.pathInput
+    setState(prev => ({...prev, currentPath: path, pathInput: path, page: 1}))
+  }
+
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      handlePathSubmit()
+    }
+  }
+
+  const goToPage = (page) => {
+    setState(prev => ({...prev, page}))
+  }
+
+  const totalPages = Math.ceil(state.total / state.pageSize)
+
+  const handleDelete = () => {
+    setState(prev => ({...prev, selectedFile: null}))
+    fetchFiles()
+  }
 
   return (
     <View width="size-6000">
-      <Heading level={1}>Files</Heading>
-      {state.actionInvokeInProgress && (
-        <Flex>
-          <ProgressCircle
-            aria-label="loading"
-            isIndeterminate
-            isHidden={!state.actionInvokeInProgress}
-            marginStart="size-100"
-          />
+      <Flex direction="column" gap="size-200">
+        <Flex direction="row" justifyContent="space-between" alignItems="center">
+          <Heading level={1}>Files</Heading>
+          <View>
+            <FileUpload 
+              ims={props.ims}
+              owCreds={props.owCreds}
+              actionWebInvoke={actionWebInvoke}
+              onUploadComplete={fetchFiles}
+              currentPath={state.currentPath}
+            />
+          </View>
         </Flex>
-      )}
-      {state.actionResponseError && (
+        <Flex width='50vw' direction="row" gap="size-100" alignItems="end">
+          <TextField
+            label="Path"
+            value={state.pathInput}
+            onChange={(value) => setState(prev => ({...prev, pathInput: value}))}
+            onKeyPress={handleKeyPress}
+            width="size-4600"
+          />
+          <Flex gap="size-100" alignItems="center">
+            <Button
+              variant="primary"
+              onPress={handlePathSubmit}
+              isDisabled={state.isLoading}
+            >
+              Go
+            </Button>
+            {state.isLoading && (
+              <ProgressCircle
+                aria-label="loading"
+                isIndeterminate
+                size="S"
+              />
+            )}
+          </Flex>
+        </Flex>
+        <Flex width='50vw' justifyContent="space-between" alignItems="center" gap="size-100">
+          <ButtonGroup>
+            <Button
+              variant="primary"
+              onPress={() => goToPage(1)}
+              isDisabled={state.page === 1 || state.isLoading}
+            >
+              First
+            </Button>
+            <Button
+              variant="primary"
+              onPress={() => goToPage(state.page - 1)}
+              isDisabled={state.page === 1 || state.isLoading}
+            >
+              Previous
+            </Button>
+            <Button
+              variant="primary"
+              onPress={() => goToPage(state.page + 1)}
+              isDisabled={state.page === totalPages || state.isLoading}
+            >
+              Next
+            </Button>
+            <Button
+              variant="primary"
+              onPress={() => goToPage(totalPages)}
+              isDisabled={state.page === totalPages || state.isLoading}
+            >
+              Last
+            </Button>
+          </ButtonGroup>
+          <Text>Page {state.page} of {totalPages}</Text>
+        </Flex>
+      </Flex>
+      {state.error && (
         <IllustratedMessage height='80vh'
         width='80vw' justifySelf='flex-start'>
           <NotFound />
           <Heading>Failure! No results.</Heading>
           <Content>
           <Text>
-            {state.actionResponseError}
+            {state.error}
             </Text>
           </Content>
         </IllustratedMessage>
       )}
-      {!state.actionError && state.actionResponse && (
-        <Grid areas={['tree details']}
-          columns={['1fr', '1fr']}
+      {!state.error && (
+        <Grid areas={['files details']}
+          columns={['2fr', '1fr']}
           rows={['auto']}
           height='80vh'
           width='80vw'
           gap='size-100'>
-        <View overflow="scroll" 
-            borderColor="celery-700" 
-            gridArea='tree'  
-            borderWidth="thin">
-          <TreeNode node={state.actionResponse.fileTree[0]} onFileSelected={onFileSelected}/>
-          <TreeNode node={state.actionResponse.fileTree[1]} onFileSelected={onFileSelected}/>
-          
-          {/* <FileTree data={state.actionResponse.fileTree[0]}/> */}
-          {/* <table cellSpacing="4" cellPadding="4" width="100%">
-          <thead>
-            <td>Name</td>
-            <td>Size (bytes)</td>
-            <td>MIME type</td>
-            <td>Created</td>
-            <td>Modified</td>
-          </thead>
-          <tbody>
-        { state.actionResponse.fileList.map( (file) => {
-          return (<tr key={file.name}>
-            <td>{file.name}</td>
-            <td>{file.contentLength}</td>
-            <td>{file.contentType}</td>
-            <td>{timeSince(file.creationTime)}</td>
-            <td>{timeSince(file.lastModified)}</td>
-            </tr>
-            )
-        })}
-        </tbody>
-        </table> */}
-        </View>
-        <View borderColor="magenta-700" >
-          <FileDetailsView selectedFile={state.selectedFile}/>
-        </View>
+          <View overflow="scroll" 
+              borderColor="celery-700" 
+              gridArea='files'  
+              borderWidth="thin">
+            <TableView
+              aria-label="Files"
+              selectionMode="single"
+              onSelectionChange={(keys) => {
+                const key = keys.values().next().value
+                if (key) {
+                  const file = state.fileList.find(f => f.name === key)
+                  setState(prev => ({...prev, selectedFile: file}))
+                }
+              }}
+            >
+              <TableHeader>
+                <Column width="60%">Name</Column>
+                <Column width="15%">Size</Column>
+                <Column width="18%">Modified</Column>
+              </TableHeader>
+              <TableBody items={state.fileList}>
+                {(item) => (
+                  <Row key={item.name}>
+                    <Cell>
+                      <Link>{item.name}</Link>
+                    </Cell>
+                    <Cell>{formatBytes(item.contentLength)}</Cell>
+                    <Cell>{timeSince(item.lastModified)}</Cell>
+                  </Row>
+                )}
+              </TableBody>
+            </TableView>
+          </View>
+          <View borderColor="magenta-700" >
+            <FileDetailsView 
+              selectedFile={state.selectedFile} 
+              ims={props.ims} 
+              owCreds={props.owCreds}
+              actionWebInvoke={actionWebInvoke}
+              currentPath={state.currentPath}
+              onDelete={handleDelete}
+            />
+          </View>
         </Grid>
       )}
     </View>
@@ -142,7 +277,8 @@ function FilesView(props) {
 
 FilesView.propTypes = {
   runtime: PropTypes.any,
-  ims: PropTypes.any
+  ims: PropTypes.any,
+  owCreds: PropTypes.object
 }
 
 export default FilesView

@@ -30,12 +30,6 @@ function bootstrapRaw () {
   const mockRuntime = { on: () => {} }
   const mockIms = {}
 
-  let scrpt = document.createElement('script')
-  scrpt.type = 'text/javascript'
-  scrpt.src = 'static' + '.js'
-  document.head.appendChild(scrpt)
-
-
   // render the actual react application and pass along the runtime object to make it available to the App
   ReactDOM.render(
     <App runtime={mockRuntime} ims={mockIms} />,

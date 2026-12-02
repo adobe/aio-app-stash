@@ -1,0 +1,57 @@
+application:
+  operations:
+    view:
+      - type: web
+        impl: index.html
+  actions: actions
+  web: web-src
+  runtimeManifest:
+    packages:
+      files-explorer:
+        license: Apache-2.0
+        actions:
+          file-list:
+            function: actions/file-list/index.js
+            web: 'yes'
+            runtime: 'nodejs:22'
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              final: true
+          file-get:
+            function: actions/file-get/index.js
+            web: 'yes'
+            runtime: 'nodejs:22'
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              final: true
+          file-gen-url:
+            function: actions/file-gen-url/index.js
+            web: 'yes'
+            runtime: 'nodejs:22'
+            inputs:
+              LOG_LEVEL: debug
+              expiryInSeconds: 120
+            annotations:
+              require-adobe-auth: false
+          file-post:
+            function: actions/file-post/index.js
+            web: 'yes'
+            runtime: 'nodejs:22'
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              final: true
+          file-delete:
+            function: actions/file-delete/index.js
+            web: 'yes'
+            runtime: 'nodejs:22'
+            inputs:
+              LOG_LEVEL: debug
+            annotations:
+              require-adobe-auth: false
+              final: true
